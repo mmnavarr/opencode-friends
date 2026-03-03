@@ -1,0 +1,90 @@
+Task 10: Plugin Privacy Settings Module - Verification Report
+================================================================
+
+TASK COMPLETION CHECKLIST:
+✅ Files created:
+   - packages/plugin/src/privacy.ts (154 lines)
+   - Generated: packages/plugin/dist/privacy.d.ts
+   - Generated: packages/plugin/dist/privacy.js
+
+✅ Files updated:
+   - packages/plugin/src/index.ts (integrated PrivacyManager)
+   - Generated: packages/plugin/dist/index.d.ts (exports PrivacyManager)
+   - Generated: packages/plugin/dist/index.js
+
+✅ Functionality implemented:
+   - PrivacyManager class with all required methods:
+     * load() - reads from ~/.config/opencode/presence.json
+     * save() - writes to ~/.config/opencode/presence.json
+     * update(partial) - merges and saves settings
+     * shouldShare(field) - checks if field should be shared
+     * filterPresenceData(user) - strips fields based on settings
+     * getSettings() - returns current privacy settings
+
+✅ Default settings:
+   - shareStatus: true
+   - shareModel: true
+   - shareTokens: true
+   - shareProjectName: false
+
+✅ File format:
+   - Plain JSON, human-readable
+   - Stored in ~/.config/opencode/presence.json
+   - Preserves other config fields (serverUrl, enabled)
+
+✅ Integration with index.ts:
+   - PrivacyManager initialized during plugin init
+   - filterPresenceData applied to heartbeat data before sending
+   - Privacy manager cleaned up on plugin unload
+   - Exported for testing
+
+BUILD VERIFICATION:
+✅ bun run build succeeds for all packages
+✅ No TypeScript errors
+✅ Type definitions generated correctly
+✅ All exports properly configured
+
+FUNCTIONAL TESTS:
+✅ Test 1: Default Settings
+   - PrivacyManager loads default settings correctly
+   - All 4 privacy settings present with correct defaults
+
+✅ Test 2: Filter Presence Data
+   - username and lastSeen always included
+   - avatarUrl always included if present
+   - status included when shareStatus=true
+   - model included when shareModel=true
+   - tokens included when shareTokens=true
+   - projectName excluded when shareProjectName=false
+
+✅ Test 3: Update Settings
+   - Settings can be updated with partial changes
+   - Changes are persisted to config file
+   - Filtering respects updated settings
+   - Config file preserves other fields
+
+CONFIG FILE VERIFICATION:
+✅ Config file created at ~/.config/opencode/presence.json
+✅ File format is valid JSON
+✅ Privacy settings properly nested under "privacy" key
+✅ Other config fields preserved (serverUrl, enabled)
+✅ File is human-readable with proper indentation
+
+INTEGRATION VERIFICATION:
+✅ PrivacyManager imported in index.ts
+✅ Instance created during plugin initialization
+✅ filterPresenceData called on heartbeat data
+✅ Privacy manager cleaned up on plugin unload
+✅ Exported from index.ts for testing
+
+EDGE CASES HANDLED:
+✅ Missing config file - uses defaults
+✅ Invalid JSON in config - uses defaults
+✅ Partial privacy settings - merges with defaults
+✅ Missing fields in presence data - safely skipped
+✅ File write errors - logged but don't crash plugin
+
+NEXT STEPS:
+- Task 11: Server-side privacy enforcement
+- Task 12: UI for privacy settings management
+- Task 13: Privacy audit logging

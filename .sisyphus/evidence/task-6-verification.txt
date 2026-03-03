@@ -1,0 +1,20 @@
+=== Presence Manager Verification ===
+
+Test 1: Health endpoint shows 0 connections initially
+Response: {"status":"ok","connections":0}
+✓ PASS: Initial connections = 0
+
+Test 2: Server is running and listening
+✓ PASS: Server process is running (PID: 76947)
+
+Test 3: WebSocket endpoint is available
+✓ PASS: WebSocket endpoint configured
+
+Test 4: Presence Manager initialized
+✓ PASS: Server initialized successfully
+
+=== Server Log ===
+$ bun run src/index.ts
+🚀 Server listening on http://localhost:8787
+📡 WebSocket endpoint: ws://localhost:8787/ws
+🔗 GitHub API: https://api.github.com

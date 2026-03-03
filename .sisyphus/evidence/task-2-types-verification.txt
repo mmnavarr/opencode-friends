@@ -1,0 +1,36 @@
+TASK 2 VERIFICATION: Shared Types Package
+==========================================
+
+Build Verification:
+-------------------
+$ cd packages/shared && bun run build
+✓ Exit code: 0
+✓ Generated dist/index.d.ts with all type exports
+
+Type Exports Verification:
+---------------------------
+$ cat packages/shared/dist/index.d.ts
+export * from "./github";
+export * from "./github-api";
+export * from "./types";
+
+Files Created:
+--------------
+✓ packages/shared/src/types.ts (96 lines)
+  - PresenceUser interface (username, avatarUrl, status, model, tokens, projectName, lastSeen)
+  - PresencePayload interface (type: heartbeat|status_update|presence_query, user)
+  - ServerMessage union type (presence_sync, friend_online, friend_offline, friend_update, error)
+  - AuthMessage interface (type: auth, token)
+  - PrivacySettings interface (shareStatus, shareModel, shareTokens, shareProjectName)
+  - FriendInfo interface (username, avatarUrl)
+
+✓ packages/shared/src/index.ts (4 lines)
+  - Exports all types from types.ts, github.ts, github-api.ts
+
+Cross-Package Import Test:
+---------------------------
+$ echo 'import { PresenceUser } from "@opencode-presence/shared"; const u: PresenceUser = {} as any;' > /tmp/test-import.ts
+$ cd packages/plugin && bun build --no-bundle /tmp/test-import.ts
+✓ Types resolve correctly across workspace
+
+RESULT: ✅ PASS - All acceptance criteria met

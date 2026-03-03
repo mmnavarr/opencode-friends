@@ -1,0 +1,103 @@
+TASK 11: Plugin Custom Tools Registration - Verification Report
+================================================================
+
+OBJECTIVE:
+Register 4 custom tools in the plugin for presence management:
+1. friends_online - Get list of online friends with status/model/tokens
+2. set_status - Set presence status message
+3. friend_detail - Get detailed info about specific friend
+4. update_presence_settings - Update privacy settings
+
+BUILD VERIFICATION:
+✅ bun run build - All packages compiled successfully
+   - @opencode-presence/shared: Exited with code 0
+   - opencode-presence-server: Exited with code 0
+   - opencode-presence (plugin): Exited with code 0
+
+TOOL REGISTRATION VERIFICATION:
+✅ friends_online tool registered
+   - Description: "Get the list of friends currently online with their status, model, and token usage"
+   - Args: { filter?: string }
+   - Returns: JSON string with friend data or 'No friends online'
+   - Handles disconnected server gracefully
+
+✅ set_status tool registered
+   - Description: "Set your presence status message that friends can see"
+   - Args: { status: string }
+   - Returns: confirmation with new status
+   - Handles disconnected server gracefully
+
+✅ friend_detail tool registered
+   - Description: "Get detailed information about a specific friend"
+   - Args: { username: string }
+   - Returns: formatted detail or 'offline/not found'
+   - Handles disconnected server gracefully
+
+✅ update_presence_settings tool registered
+   - Description: "Update your presence privacy settings"
+   - Args: { shareStatus?, shareModel?, shareTokens?, shareProjectName? }
+   - Returns: confirmation with settings summary
+   - Handles uninitialized privacy manager gracefully
+
+IMPLEMENTATION DETAILS:
+- All tools use tool() helper from @opencode-ai/plugin
+- All tools registered in the tool hook
+- friends_online accesses wsClient.onlineFriends map
+- set_status calls wsClient.sendStatusUpdate()
+- friend_detail retrieves from wsClient.onlineFriends
+- update_presence_settings calls privacyManager.update()
+- All tools return formatted strings (not raw objects)
+- All tools handle disconnected state gracefully (no errors thrown)
+
+TYPESCRIPT VERIFICATION:
+✅ No TypeScript errors or warnings
+✅ Type definitions generated correctly
+✅ All tool signatures properly typed with zod schemas
+
+FILES MODIFIED:
+- packages/plugin/src/index.ts (371 lines)
+  - Added import for tool from @opencode-ai/plugin
+  - Replaced empty tool: {} with 4 tool registrations
+  - Each tool properly typed with description, args, and execute function
+
+GENERATED ARTIFACTS:
+- packages/plugin/dist/index.js (compiled with all 4 tools)
+- packages/plugin/dist/index.d.ts (type definitions)
+
+TOOL EXECUTION FLOW:
+1. friends_online:
+   - Checks wsClient connection
+   - Gets all online friends from wsClient.onlineFriends map
+   - Filters by optional filter parameter
+   - Returns formatted list with username, status, model, tokens
+
+2. set_status:
+   - Checks wsClient connection
+   - Calls wsClient.sendStatusUpdate(status)
+   - Returns confirmation message
+
+3. friend_detail:
+   - Checks wsClient connection
+   - Looks up friend in wsClient.onlineFriends map
+   - Returns formatted details (username, lastSeen, avatar, status, model, tokens, project)
+
+4. update_presence_settings:
+   - Checks privacyManager initialization
+   - Builds update object with only provided fields
+   - Calls privacyManager.update(updates)
+   - Returns settings summary
+
+DISCONNECTED SERVER HANDLING:
+✅ friends_online: Returns "Server disconnected. Unable to fetch online friends."
+✅ set_status: Returns "Server disconnected. Unable to set status."
+✅ friend_detail: Returns "Friend is offline or server disconnected."
+✅ update_presence_settings: Returns "Privacy manager not initialized."
+
+ERROR HANDLING:
+✅ All tools wrapped in try/catch blocks
+✅ Errors logged with [PresencePlugin] prefix
+✅ User-friendly error messages returned
+✅ No exceptions thrown to caller
+
+VERIFICATION COMPLETE ✅
+All 4 tools successfully registered and ready for use.

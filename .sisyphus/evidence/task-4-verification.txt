@@ -1,0 +1,57 @@
+TASK 4 VERIFICATION: Plugin Skeleton (Lifecycle + Hook Stubs)
+===============================================================
+
+Build Verification:
+-------------------
+$ bun run build
+✓ Exit code: 0
+✓ All packages compiled successfully
+
+Files Created:
+--------------
+✓ packages/plugin/src/index.ts (73 lines)
+  - Export named `PresencePlugin` function conforming to Plugin type
+  - Accepts PluginInput parameters (client, project, $, directory, worktree, serverUrl)
+  - Returns Hooks object with stubs for: event, chat.params, chat.message, command.execute.before, tool
+  - Logs plugin initialization with config
+  - All hooks are properly typed and stubbed
+
+✓ packages/plugin/src/config.ts (103 lines)
+  - PresenceConfig interface: { serverUrl, enabled, privacy }
+  - getConfig() function loads from ~/.config/opencode/presence.json
+  - updateConfig(partial) function for updating config
+  - createDefaultConfig() creates file if missing
+  - Default privacy: { shareStatus: true, shareModel: true, shareTokens: true, shareProjectName: false }
+  - Reads OPENCODE_PRESENCE_URL env var (default: ws://localhost:8787/ws)
+  - Proper error handling with try/catch
+
+Config File Test:
+-----------------
+$ cat ~/.config/opencode/presence.json
+{
+  "serverUrl": "ws://localhost:8787/ws",
+  "enabled": true,
+  "privacy": {
+    "shareStatus": true,
+    "shareModel": true,
+    "shareTokens": true,
+    "shareProjectName": false
+  }
+}
+✓ Config file created with correct defaults
+
+Code Quality:
+-------------
+✓ No @ts-ignore or 'as any' anti-patterns
+✓ Proper TypeScript types from @opencode-ai/plugin
+✓ Imports PrivacySettings from shared package correctly
+✓ Error handling with try/catch
+✓ Graceful fallback to defaults if config file missing
+✓ Follows Plugin type contract exactly
+
+Export Verification:
+--------------------
+✓ Named export `PresencePlugin` (not default)
+✓ Re-exports getConfig, updateConfig, PresenceConfig for testing
+
+RESULT: ✅ PASS - All acceptance criteria met

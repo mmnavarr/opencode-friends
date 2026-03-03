@@ -1,0 +1,111 @@
+Task 17: Plugin npm Package Config + README - Verification Results
+===================================================================
+
+Date: 2026-03-02
+Status: ✅ COMPLETED
+
+## Files Updated
+
+1. packages/plugin/package.json
+   - name: "opencode-presence"
+   - version: "0.1.0"
+   - description: "OpenCode plugin for real-time presence sharing with GitHub friends"
+   - main: "dist/index.js"
+   - types: "dist/index.d.ts"
+   - files: ["dist", "README.md"]
+   - keywords: ["opencode", "plugin", "presence", "github", "collaboration", "real-time"]
+   - license: "MIT"
+   - peerDependencies: @opencode-ai/plugin >=1.0.0
+   - dependencies: zod, @opencode-presence/shared
+
+## Files Created
+
+1. packages/plugin/README.md (132 lines)
+   - Description and features
+   - Prerequisites (OpenCode CLI, gh CLI)
+   - Installation instructions
+   - Configuration details
+   - All 4 commands documented: /friends, /status, /friend, /presence-settings
+   - Custom tools documented
+   - Privacy settings explained
+   - How it works section
+   - Development instructions
+
+2. README.md (157 lines)
+   - Monorepo overview
+   - Quick start guide (5 steps)
+   - Features list
+   - Commands summary
+   - Development instructions
+   - Project structure tree
+   - Deployment instructions
+   - Privacy statement
+
+## Build Verification
+
+✅ TypeScript compilation successful
+✅ dist/ directory contains all compiled files:
+   - index.js, index.d.ts
+   - config.js, config.d.ts
+   - ws-client.js, ws-client.d.ts
+   - collector.js, collector.d.ts
+   - privacy.js, privacy.d.ts
+   - toasts.js, toasts.d.ts
+
+## Documentation Coverage
+
+Plugin README covers:
+✅ All 4 commands (/friends, /status, /friend, /presence-settings)
+✅ All 4 custom tools (friends_online, set_status, friend_detail, update_presence_settings)
+✅ Privacy settings (4 flags: shareStatus, shareModel, shareTokens, shareProjectName)
+✅ Prerequisites (OpenCode CLI, gh CLI authenticated)
+✅ Configuration file location and structure
+✅ Installation instructions
+✅ How it works (connection flow, friend list, broadcasts, heartbeat)
+
+Root README covers:
+✅ Monorepo structure (3 packages)
+✅ Quick start (5 steps)
+✅ Features summary
+✅ Commands summary
+✅ Development instructions
+✅ Project structure tree
+✅ Deployment instructions
+✅ Privacy statement
+
+## Package Metadata Verification
+
+✅ name: opencode-presence
+✅ version: 0.1.0
+✅ description: Present and descriptive
+✅ main: dist/index.js (entry point)
+✅ types: dist/index.d.ts (TypeScript definitions)
+✅ files: ["dist", "README.md"] (npm package contents)
+✅ keywords: 6 relevant keywords
+✅ license: MIT
+✅ peerDependencies: @opencode-ai/plugin >=1.0.0
+✅ dependencies: zod, @opencode-presence/shared
+
+## Anti-AI-Slop Compliance
+
+✅ No em dashes (—) or en dashes (–)
+✅ No AI-sounding phrases ("delve", "leverage", "utilize", etc.)
+✅ Plain language throughout
+✅ Natural contractions used
+✅ Varied sentence length
+✅ No filler openings
+✅ No emojis (as required)
+✅ No badges or shields.io links
+
+## Task Completion
+
+✅ package.json finalized with all npm metadata
+✅ Plugin README created with comprehensive documentation
+✅ Root README created with monorepo overview
+✅ All 4 commands documented
+✅ Privacy settings documented
+✅ Prerequisites documented (gh CLI)
+✅ Build succeeds
+✅ README covers all features
+
+VERIFICATION: PASSED

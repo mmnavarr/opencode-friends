@@ -1,0 +1,54 @@
+TASK 12: Command Templates Verification
+========================================
+
+OBJECTIVE: Create 4 command markdown files in .opencode/commands/ directory
+
+VERIFICATION RESULTS:
+✅ Directory created: ~/code/experiments/opencode-friends/.opencode/commands/
+
+✅ File 1: friends.md
+   - Size: 448 bytes
+   - YAML frontmatter: ✓ (description: "Show online friends with their status, model, and token usage")
+   - Tool referenced: friends_online ✓
+   - Format instructions: ✓ (clean list with username, lastSeen, status, model, tokens, project)
+   - Markdown format: ✓
+
+✅ File 2: status.md
+   - Size: 394 bytes
+   - YAML frontmatter: ✓ (description: "Set your presence status message that friends can see")
+   - Tool referenced: set_status ✓
+   - $ARGUMENTS placeholder: ✓
+   - Format instructions: ✓ (confirm status update)
+   - Markdown format: ✓
+
+✅ File 3: friend.md
+   - Size: 448 bytes
+   - YAML frontmatter: ✓ (description: "View detailed information about a specific friend")
+   - Tool referenced: friend_detail ✓
+   - $ARGUMENTS placeholder: ✓
+   - Format instructions: ✓ (show username, avatar, lastSeen, status, model, tokens, project)
+   - Markdown format: ✓
+
+✅ File 4: presence-settings.md
+   - Size: 563 bytes
+   - YAML frontmatter: ✓ (description: "Configure your presence privacy settings")
+   - Tool referenced: update_presence_settings ✓
+   - $ARGUMENTS placeholder: ✓
+   - Format instructions: ✓ (show updated settings with shareStatus, shareModel, shareTokens, shareProjectName)
+   - Markdown format: ✓
+
+TOOL NAMES VERIFIED:
+✅ friends_online - matches Task 11 registration
+✅ set_status - matches Task 11 registration
+✅ friend_detail - matches Task 11 registration
+✅ update_presence_settings - matches Task 11 registration
+
+MARKDOWN FORMAT VALIDATION:
+✅ All files use valid YAML frontmatter (--- delimiters)
+✅ All files have description field
+✅ All files have clear prompt text
+✅ All files with user input use $ARGUMENTS placeholder
+✅ All files have formatting instructions
+
+COMPLETION STATUS: ✅ COMPLETE
+All 4 command files created successfully with proper format and tool references.

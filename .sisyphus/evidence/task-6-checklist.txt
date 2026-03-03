@@ -1,0 +1,95 @@
+# Task 6: Server Presence Manager - Completion Checklist
+
+## ✅ REQUIRED DELIVERABLES
+
+### Files Created
+[✓] packages/server/src/presence.ts - PresenceManager class (219 lines)
+
+### Files Updated
+[✓] packages/server/src/ws.ts - Integrated PresenceManager (125 lines)
+[✓] packages/server/src/index.ts - Updated health endpoint (147 lines)
+
+### PresenceManager Functionality
+[✓] users: Map<string, { ws: WebSocket; user: PresenceUser; lastHeartbeat: number }>
+[✓] addUser(ws, user) - register user, broadcast friend_online
+[✓] removeUser(username) - remove user, broadcast friend_offline
+[✓] updateUser(username, partial) - update user data, broadcast friend_update
+[✓] heartbeat(username) - update lastHeartbeat timestamp
+[✓] getOnlineUsers(friendList) - filter to friends only
+[✓] broadcast(message, filterFn) - send to matching connections
+
+### Stale Connection Cleanup
+[✓] Interval timer: every 60 seconds
+[✓] Threshold: 90 seconds without heartbeat
+[✓] Action: removes users with stale connections
+[✓] Broadcasts friend_offline on removal
+
+### Duplicate Connection Handling
+[✓] Detects same username connecting again
+[✓] Closes old connection gracefully with code 1000
+[✓] Registers new connection
+
+### Integration Points
+[✓] ws.ts handleAuth() - sets authenticated flag
+[✓] ws.ts handlePresence() - routes to presenceManager methods
+[✓] ws.ts handleClose() - removes user from presenceManager
+[✓] index.ts health endpoint - uses presenceManager.users.size
+[✓] index.ts message handler - registers user on first presence message
+
+### Message Broadcasting
+[✓] friend_online - broadcast on addUser()
+[✓] friend_offline - broadcast on removeUser()
+[✓] friend_update - broadcast on updateUser()
+[✓] presence_sync - returned on presence_query
+
+### Type Safety
+[✓] Uses PresenceUser from @opencode-presence/shared
+[✓] Uses ServerMessage union type
+[✓] PresenceEntry interface for internal tracking
+[✓] All methods properly typed
+
+## ✅ VERIFICATION RESULTS
+
+### Build Status
+[✓] bun run build succeeds
+[✓] All packages compile without errors
+[✓] No TypeScript errors
+
+### Server Functionality
+[✓] Server starts: bun run start
+[✓] Listens on ws://localhost:8787/ws
+[✓] Health endpoint: GET /health returns { status: "ok", connections: 0 }
+[✓] WebSocket endpoint available
+
+### Code Quality
+[✓] Proper error handling in broadcast
+[✓] Logging for debugging connection lifecycle
+[✓] Graceful connection closure
+[✓] No memory leaks (cleanup interval properly managed)
+
+## ✅ DOCUMENTATION
+
+[✓] Findings appended to learnings.md
+[✓] Evidence saved to task-6-verification.txt
+[✓] Summary document created (task-6-summary.md)
+[✓] Implementation details documented
+
+## ✅ CONSTRAINTS SATISFIED
+
+[✓] No persistence - in-memory Map only
+[✓] No GitHub API calls - that's Task 7
+[✓] No friend-based filtering yet - that's Task 15
+[✓] Plan file not modified
+
+## SUMMARY
+
+Task 6 is COMPLETE. All required functionality has been implemented, integrated, tested, and verified.
+
+The PresenceManager provides:
+- Real-time user connection tracking
+- Heartbeat monitoring with stale connection cleanup
+- Message broadcasting to all connected users
+- Graceful duplicate connection handling
+- Full TypeScript type safety
+
+The server is ready for Task 7 (GitHub friend list integration).

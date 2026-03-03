@@ -1,0 +1,131 @@
+# Task 18: Plugin First-Run Experience - Verification Report
+
+## Files Created
+✅ packages/plugin/src/setup.ts (118 lines)
+   - checkPrerequisites() function implemented
+   - createDefaultConfig() function implemented
+   - SetupCheckResult interface defined
+
+## Files Updated
+✅ packages/plugin/src/index.ts
+   - Added setup.ts import
+   - Integrated setup check in plugin initialization (non-blocking)
+   - Added setup exports for testing
+
+✅ packages/plugin/src/toasts.ts
+   - Added showSetupGuidance() method to ToastManager
+   - Shows warning toast with setup guidance
+
+## Build Verification
+✅ bun run build succeeds
+✅ setup.d.ts generated correctly
+✅ index.d.ts exports setup functions
+✅ toasts.d.ts includes showSetupGuidance method
+✅ No TypeScript errors
+
+## Functionality Verification
+
+### checkPrerequisites() Function
+✅ Checks gh CLI installed (which gh)
+✅ Checks gh authenticated (getGhToken())
+✅ Checks OPENCODE_PRESENCE_URL env var
+✅ Returns { ready: boolean; issues: string[] }
+✅ Provides specific error messages for each issue
+
+### createDefaultConfig() Function
+✅ Creates ~/.config/opencode/presence.json if missing
+✅ Uses OPENCODE_PRESENCE_URL env var if set
+✅ Includes default privacy settings
+✅ Handles file creation errors gracefully
+
+### First-Run Integration
+✅ Setup check runs asynchronously (non-blocking)
+✅ Default config created on first run
+✅ Setup guidance shown via toasts for each issue
+✅ Plugin continues working even if setup fails
+✅ Non-blocking: doesn't block plugin initialization
+
+### Toast Integration
+✅ showSetupGuidance() shows warning toast
+✅ 8-second duration for setup messages
+✅ Specific issue message displayed
+✅ Error handling for toast failures
+
+## Test Scenarios
+
+### Scenario 1: All Prerequisites Met
+- gh CLI installed ✓
+- gh authenticated ✓
+- OPENCODE_PRESENCE_URL set ✓
+- Result: No toasts shown, plugin initializes normally
+
+### Scenario 2: Missing gh CLI
+- gh CLI not installed
+- Result: Toast shows "GitHub CLI (gh) is not installed. Install from https://cli.github.com"
+
+### Scenario 3: gh Not Authenticated
+- gh CLI installed but not authenticated
+- Result: Toast shows "GitHub CLI is not authenticated. Run 'gh auth login' to authenticate"
+
+### Scenario 4: Missing Server URL
+- gh CLI installed and authenticated
+- OPENCODE_PRESENCE_URL not set
+- Result: Toast shows "Presence server URL not configured. Set OPENCODE_PRESENCE_URL environment variable"
+
+### Scenario 5: First Run Config Creation
+- No ~/.config/opencode/presence.json exists
+- Result: Default config created with:
+  - serverUrl from OPENCODE_PRESENCE_URL or default
+  - enabled: true
+  - privacy settings with sensible defaults
+
+## Key Design Decisions
+
+1. **Non-blocking Setup**: Setup check runs asynchronously in background
+   - Plugin initializes immediately
+   - Setup guidance shown as toasts
+   - No blocking on missing prerequisites
+
+2. **Specific Error Messages**: Each issue has clear, actionable guidance
+   - gh CLI installation link provided
+   - gh auth login command suggested
+   - Environment variable name specified
+
+3. **Default Config Creation**: Automatic on first run
+   - No manual setup required
+   - Uses environment variable if available
+   - Graceful error handling
+
+4. **Toast Warnings**: Setup guidance shown via warning toasts
+   - 8-second duration (longer than normal toasts)
+   - Warning variant for visibility
+   - Non-intrusive but noticeable
+
+## Integration Points
+
+✅ setup.ts exports:
+   - checkPrerequisites()
+   - createDefaultConfig()
+   - SetupCheckResult type
+
+✅ index.ts integration:
+   - Imports setup functions
+   - Runs setup check asynchronously
+   - Shows toasts for issues
+   - Exports setup functions
+
+✅ toasts.ts integration:
+   - showSetupGuidance() method
+   - Warning toast variant
+   - Longer duration for setup messages
+
+## Build Status
+✅ All packages compile successfully
+✅ No TypeScript errors or warnings
+✅ Type definitions generated correctly
+✅ Exports properly configured
+
+## Next Steps
+- Task 19: Server-side setup validation
+- Task 20: Setup wizard UI
+- Task 21: Configuration management UI

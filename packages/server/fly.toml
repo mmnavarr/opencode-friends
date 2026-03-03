@@ -1,0 +1,57 @@
+# Fly.io configuration for OpenCode Presence Server
+app = "opencode-presence-server"
+primary_region = "sjc"
+
+[build]
+  dockerfile = "packages/server/Dockerfile"
+
+[env]
+  PORT = "8787"
+  GITHUB_API_URL = "https://api.github.com"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 1000
+    soft_limit = 800
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    protocol = "http"
+    timeout = "3s"
+    type = "http"
+
+  [[http_service.tcp_checks]]
+    grace_period = "5s"
+    interval = "30s"
+    timeout = "3s"
+
+[env.production]
+  LOG_LEVEL = "info"
+
+[env.staging]
+  LOG_LEVEL = "debug"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 8787
+  processes = ["app"]
+
+  [[services.ports]]
+    port = 8787
+    handlers = ["http"]
+    force_https = true
+
+  [[services.tcp_checks]]
+    grace_period = "5s"
+    interval = "30s"
+    timeout = "3s"

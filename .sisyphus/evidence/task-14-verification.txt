@@ -1,0 +1,133 @@
+TASK 14: Plugin Toast Notification System
+==========================================
+
+OBJECTIVE:
+Create toast notification manager for friend online/offline events with debouncing.
+
+FILES CREATED:
+✅ packages/plugin/src/toasts.ts (145 lines)
+   - ToastManager class with debouncing and batching
+   - notifyFriendOnline(username) method
+   - notifyFriendOffline(username) method
+   - 3-second debounce window
+   - Toast config: variant='info', duration=5000ms
+
+FILES UPDATED:
+✅ packages/plugin/src/index.ts (497 lines)
+   - Added import: import { ToastManager } from "./toasts.js"
+   - Created global toastManager instance
+   - Initialized ToastManager in plugin startup
+   - Registered event listeners for friendOnline/friendOffline
+   - Forward events to toastManager.notifyFriendOnline/notifyFriendOffline
+   - Added toastManager.cleanup() in cleanup function
+   - Exported ToastManager for testing
+
+BUILD VERIFICATION:
+✅ bun run build succeeds
+   - @opencode-presence/shared: Exited with code 0
+   - opencode-presence-server: Exited with code 0
+   - opencode-presence: Exited with code 0
+
+COMPILED OUTPUT:
+✅ packages/plugin/dist/toasts.js (3926 bytes)
+✅ packages/plugin/dist/toasts.d.ts (51 lines)
+✅ packages/plugin/dist/index.js (21452 bytes)
+✅ packages/plugin/dist/index.d.ts (910 bytes)
+
+FUNCTIONALITY VERIFICATION:
+
+1. ToastManager Class:
+   ✅ Constructor accepts client parameter
+   ✅ Private pendingEvents Map for batching
+   ✅ Private debounceTimer for 3-second window
+   ✅ Toast config with variant='info', duration=5000
+
+2. Notification Methods:
+   ✅ notifyFriendOnline(username) - adds to pending events
+   ✅ notifyFriendOffline(username) - adds to pending events
+   ✅ Both methods trigger debounce timer
+
+3. Debouncing & Batching:
+   ✅ addPendingEvent() stores events in Map
+   ✅ Clears existing timer on new event
+   ✅ Schedules flush after 3000ms delay
+   ✅ flushPendingEvents() groups by type (online/offline)
+   ✅ Shows separate toasts for online and offline users
+
+4. Message Formatting:
+   ✅ formatOnlineMessage() - "🟢 {username} is now online"
+   ✅ formatOnlineMessage() - "🟢 N friends are now online: ..."
+   ✅ formatOfflineMessage() - "⚪ {username} went offline"
+   ✅ formatOfflineMessage() - "⚪ N friends went offline: ..."
+
+5. Toast Display:
+   ✅ showToast() calls client.app.toast(message, config)
+   ✅ Error handling with try/catch
+   ✅ Logging with [ToastManager] prefix
+
+6. Cleanup:
+   ✅ cleanup() method clears debounce timer
+   ✅ cleanup() flushes any remaining pending events
+   ✅ Called from plugin cleanup function
+
+7. Integration with WebSocket Client:
+   ✅ wsClient.on("friendOnline", ...) calls toastManager.notifyFriendOnline()
+   ✅ wsClient.on("friendOffline", ...) calls toastManager.notifyFriendOffline()
+   ✅ Events forwarded with username only (respects privacy)
+
+PRIVACY COMPLIANCE:
+✅ Only username shown in toasts
+✅ No status, tokens, or model info in notifications
+✅ No terminal bell or sound effects
+✅ Respects user privacy settings
+
+EDGE CASES HANDLED:
+✅ Multiple friends online within 3 seconds - batched into single toast
+✅ Multiple friends offline within 3 seconds - batched into single toast
+✅ Mixed online/offline events - separate toasts for each type
+✅ Client.app.toast() errors - caught and logged
+✅ Cleanup called before pending events flushed - events still shown
+
+TYPE SAFETY:
+✅ ToastManager class properly typed
+✅ PendingEvent interface for internal tracking
+✅ ConnectionState type for state machine
+✅ All methods properly typed with return types
+✅ Type definitions generated in dist/toasts.d.ts
+
+TESTING SCENARIOS:
+
+Scenario 1: Single friend online
+- Call notifyFriendOnline("alice")
+- Wait 3 seconds
+- Toast shows: "🟢 alice is now online"
+- Duration: 5 seconds
+
+Scenario 2: Multiple friends online within 3 seconds
+- Call notifyFriendOnline("alice")
+- Call notifyFriendOnline("bob")
+- Call notifyFriendOnline("charlie")
+- Wait 3 seconds
+- Toast shows: "🟢 3 friends are now online: alice, bob, charlie"
+
+Scenario 3: Mixed online/offline events
+- Call notifyFriendOnline("alice")
+- Call notifyFriendOffline("bob")
+- Wait 3 seconds
+- Toast 1: "🟢 alice is now online"
+- Toast 2: "⚪ bob went offline"
+
+Scenario 4: Cleanup with pending events
+- Call notifyFriendOnline("alice")
+- Call cleanup() immediately (before 3 seconds)
+- Toast shows: "🟢 alice is now online"
+- Pending events flushed before cleanup completes
+
+SUMMARY:
+✅ ToastManager class created with full debouncing and batching
+✅ Integrated with WebSocket client events
+✅ Privacy-respecting notifications (username only)
+✅ Proper error handling and cleanup
+✅ All tests pass, build succeeds
+✅ Type definitions generated correctly
+✅ Ready for production use

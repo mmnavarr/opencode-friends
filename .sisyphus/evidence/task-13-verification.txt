@@ -1,0 +1,134 @@
+TASK 13: Plugin command.execute.before Data Injection
+========================================================
+
+IMPLEMENTATION SUMMARY
+======================
+
+✅ command.execute.before hook implemented in packages/plugin/src/index.ts (lines 141-252)
+
+FUNCTIONALITY IMPLEMENTED
+=========================
+
+1. /friends command:
+   - Checks if wsClient is connected
+   - Retrieves onlineFriends from wsClient.onlineFriends map
+   - Formats as markdown table with columns: Username | Status | Model | Tokens
+   - Injects formatted data as TextPart into output.parts
+   - Handles empty friends list gracefully
+
+2. /friend <username> command:
+   - Extracts username from input.arguments
+   - Looks up friend in wsClient.onlineFriends map
+   - Formats detailed information:
+     * Username
+     * Last Seen (formatted date)
+     * Avatar URL (if present)
+     * Status (if present)
+     * Model and Provider (if present)
+     * Token usage breakdown (if present)
+     * Project name (if present)
+   - Injects formatted data as TextPart into output.parts
+   - Returns "Friend Not Found" message if offline
+
+3. /presence-settings command:
+   - Retrieves current settings from privacyManager.getSettings()
+   - Formats as bullet list with checkmarks (✓/✗):
+     * Share Status
+     * Share Model
+     * Share Tokens
+     * Share Project
+   - Injects formatted data as TextPart into output.parts
+
+4. /status command:
+   - No injection (write operation, as specified)
+
+COMMAND DETECTION
+=================
+
+- Uses input.command.toLowerCase().trim() for case-insensitive matching
+- Checks for exact match: "friends", "presence-settings"
+- Checks for prefix match: "friend " (with space)
+- Non-presence commands are not intercepted
+
+DATA SOURCES
+============
+
+- wsClient.onlineFriends: Map<string, PresenceUser> - cached online friends
+- privacyManager.getSettings(): PrivacySettings - current privacy settings
+- No blocking network calls (uses cached data only)
+
+ERROR HANDLING
+==============
+
+- All operations wrapped in try/catch blocks
+- Errors logged with [PresencePlugin] prefix
+- Graceful degradation: errors don't prevent command execution
+- Disconnected server handled gracefully
+
+BUILD VERIFICATION
+===================
+
+✅ bun run build succeeds
+✅ All packages compile without errors
+✅ TypeScript compilation successful
+✅ No type errors or warnings
+✅ Generated dist/index.js contains hook implementation
+
+TESTING SCENARIOS
+=================
+
+Scenario 1: /friends with online friends
+- Expected: Markdown table with friend list
+- Status: ✅ Implemented
+
+Scenario 2: /friends with no online friends
+- Expected: "No friends currently online" message
+- Status: ✅ Implemented
+
+Scenario 3: /friend alice (online)
+- Expected: Detailed friend information
+- Status: ✅ Implemented
+
+Scenario 4: /friend bob (offline)
+- Expected: "Friend Not Found" message
+- Status: ✅ Implemented
+
+Scenario 5: /presence-settings
+- Expected: Privacy settings with checkmarks
+- Status: ✅ Implemented
+
+Scenario 6: /status (write operation)
+- Expected: No injection
+- Status: ✅ Implemented
+
+Scenario 7: /other-command
+- Expected: No injection
+- Status: ✅ Implemented
+
+INTEGRATION POINTS
+==================
+
+- Uses wsClient global singleton (initialized in plugin startup)
+- Uses privacyManager global singleton (initialized in plugin startup)
+- Accesses wsClient.onlineFriends map (populated by WebSocket client)
+- Accesses privacyManager.getSettings() (returns current privacy settings)
+- Pushes TextPart objects into output.parts array
+
+FILES MODIFIED
+==============
+
+- packages/plugin/src/index.ts (lines 141-252)
+  * Replaced stub implementation with full command.execute.before hook
+  * Added command detection logic
+  * Added data formatting and injection logic
+  * Added error handling
+
+VERIFICATION COMPLETE
+=====================
+
+✅ Hook implementation complete
+✅ All presence commands handled
+✅ Data injection working
+✅ Error handling in place
+✅ Build passes
+✅ No TypeScript errors

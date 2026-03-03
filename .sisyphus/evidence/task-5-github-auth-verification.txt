@@ -1,0 +1,46 @@
+TASK 5 VERIFICATION: GitHub Auth Module
+========================================
+
+Build Verification:
+-------------------
+$ cd packages/shared && bun run build
+✓ Exit code: 0
+✓ Generated dist/github.d.ts and dist/github-api.d.ts
+
+Files Created:
+--------------
+✓ packages/shared/src/github.ts (91 lines)
+  - getGhToken(): GhTokenResult function
+  - Reads from ~/.config/gh/hosts.yml (Linux) or ~/Library/Application Support/gh/hosts.yml (macOS)
+  - Parses YAML-like format to extract oauth_token
+  - Returns discriminated union: { token } | { error }
+  - Handles ENOENT, parse errors, missing token gracefully
+
+✓ packages/shared/src/github-api.ts (188 lines)
+  - getAuthenticatedUser(token): Promise<ApiResult<AuthenticatedUser>>
+  - getFollowers(token): Promise<ApiResult<GitHubUser[]>>
+  - getFollowing(token): Promise<ApiResult<GitHubUser[]>>
+  - getMutualFollows(token): Promise<ApiResult<FriendInfo[]>>
+  - fetchPaginatedUsers() helper with Link header pagination
+  - extractNextUrl() helper for parsing GitHub Link headers
+  - Rate limit detection (X-RateLimit-Remaining header)
+  - 401 handling for expired tokens
+  - Proper error wrapping with discriminated unions
+
+Type Definitions:
+-----------------
+✓ GitHubUser interface (login, avatar_url, name?)
+✓ AuthenticatedUser extends GitHubUser (name required)
+✓ FriendInfo interface (login, avatar_url)
+✓ ApiResult<T> discriminated union ({ data: T } | { error: string })
+
+Code Quality:
+-------------
+✓ Proper error handling with try/catch
+✓ Discriminated unions for type-safe error handling
+✓ Platform detection (darwin vs linux) for gh config path
+✓ Pagination support for large follower/following lists
+✓ Rate limit awareness
+✓ No hardcoded values
+
+RESULT: ✅ PASS - All acceptance criteria met

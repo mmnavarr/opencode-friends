@@ -1,0 +1,48 @@
+TASK 3 VERIFICATION: Server Skeleton (Bun WebSocket + Hono)
+=============================================================
+
+Build Verification:
+-------------------
+$ bun run build
+✓ Exit code: 0
+✓ All packages compiled successfully
+
+Files Created:
+--------------
+✓ packages/server/src/index.ts (139 lines)
+  - Hono app with GET /health endpoint
+  - Bun.serve with WebSocket support
+  - Environment variables: PORT (default 8787), GITHUB_API_URL
+  - Connection tracking with Map<ws, WebSocketConnection>
+  - Message routing to appropriate handlers
+  - Proper error handling for invalid messages
+
+✓ packages/server/src/ws.ts (114 lines)
+  - parseMessage() with try/catch JSON parsing
+  - handleAuth() stub for authentication
+  - handlePresence() stub with switch for heartbeat/status_update/presence_query
+  - handleOpen(), handleClose(), handleDrain() event handlers
+  - Proper TODOs for future implementation (expected for skeleton)
+
+✓ packages/server/package.json updated
+  - dev script: "bun run --hot src/index.ts"
+  - start script: "bun run src/index.ts"
+
+Health Endpoint Test:
+---------------------
+$ bun run start &
+$ curl http://localhost:8787/health
+{"status":"ok","connections":0}
+✓ Returns correct JSON format
+✓ Tracks connection count
+
+Code Quality:
+-------------
+✓ No @ts-ignore or 'as any' anti-patterns
+✓ Proper TypeScript types imported from shared package
+✓ Error handling with try/catch
+✓ TODOs are appropriate for skeleton (auth, presence logic)
+✓ Follows Bun WebSocket API correctly
+✓ Uses Hono framework as specified
+
+RESULT: ✅ PASS - All acceptance criteria met

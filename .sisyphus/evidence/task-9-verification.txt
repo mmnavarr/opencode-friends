@@ -1,0 +1,113 @@
+Task 9: Plugin Token/Model Data Collector (Hooks) - Verification Report
+========================================================================
+
+COMPLETION STATUS: ✅ COMPLETE
+
+FILES CREATED:
+- packages/plugin/src/collector.ts (188 lines)
+  - UsageCollector class with full implementation
+  - TokenUsage interface for token tracking
+  - CurrentModel interface for model info
+
+FILES UPDATED:
+- packages/plugin/src/index.ts (191 lines)
+  - Imported UsageCollector
+  - Initialized usageCollector instance
+  - Implemented event hook for message.updated tracking
+  - Implemented chat.params hook for model capture
+  - Updated cleanup function to reset collector
+  - Exported UsageCollector and types
+
+BUILD VERIFICATION:
+✅ bun run build - All packages compile successfully
+✅ No TypeScript errors
+✅ Type definitions generated correctly
+
+FUNCTIONALITY VERIFICATION:
+
+1. UsageCollector Class:
+   ✅ currentModel: { providerID, modelID } | null
+   ✅ sessionTokens: { input, output, reasoning, cacheRead, cacheWrite, total }
+   ✅ sessionCost: number
+   ✅ onModelChange(providerID, modelID) - updates current model
+   ✅ addTokenUsage(tokens) - accumulates from AssistantMessage
+   ✅ addCost(cost) - accumulates session cost
+   ✅ getSnapshot() - returns partial PresenceUser with model/tokens
+   ✅ reset() - clears for new session
+   ✅ getCurrentModel() - getter for current model
+   ✅ getSessionTokens() - getter for token totals
+   ✅ getSessionCost() - getter for cost
+
+2. Hook Implementation:
+   ✅ chat.params hook:
+      - Extracts model info from input.provider.info.id and input.model.id
+      - Calls usageCollector.onModelChange()
+      - Logs session ID
+   
+   ✅ event hook:
+      - Checks for message.updated events
+      - Extracts AssistantMessage from event.properties.info
+      - Calls addTokenUsage() and addCost() for assistant messages
+      - Sends status updates via WebSocket
+   
+   ✅ Heartbeat Integration:
+      - Creates PresenceUser with snapshot data
+      - Calls wsClient.sendHeartbeat() with merged data
+      - Handles errors gracefully
+
+3. Model Name Formatting:
+   ✅ formatModelName() method implemented
+   ✅ Converts 'claude-opus-4-6' -> 'Opus 4.6'
+   ✅ Handles various model ID formats
+
+4. Session Management:
+   ✅ Collector initialized on plugin startup
+   ✅ Collector reset on plugin cleanup
+   ✅ Non-blocking token accumulation
+   ✅ No message content stored (only tokens/cost)
+
+HOOK SIGNATURES VERIFIED:
+✅ chat.params: (input: { sessionID, agent, model, provider, message }, output: {...}) => Promise<void>
+✅ event: (input: { event: Event }) => Promise<void>
+✅ Model type has: id, providerID, api, name, capabilities
+✅ ProviderContext has: source, info (Provider), options
+✅ AssistantMessage has: tokens { input, output, reasoning, cache { read, write } }, cost
+
+EXPORTS:
+✅ PresencePlugin function exported
+✅ cleanup function exported
+✅ UsageCollector class exported
+✅ TokenUsage interface exported
+✅ CurrentModel interface exported
+✅ Config functions exported
+
+INTEGRATION POINTS:
+✅ WebSocket client integration (sendHeartbeat)
+✅ GitHub token integration (getGhToken)
+✅ Config system integration (getConfig)
+✅ Event system integration (event hook)
+✅ Chat system integration (chat.params hook)
+
+EDGE CASES HANDLED:
+✅ No WebSocket connection - graceful degradation
+✅ No collector instance - null checks
+✅ Empty snapshot - only sends if data exists
+✅ Token accumulation - proper summation
+✅ Cost tracking - optional field in snapshot
+✅ Model changes - updates on each chat.params call
+
+TESTING SCENARIOS:
+1. Model capture: chat.params hook extracts provider.info.id and model.id
+2. Token accumulation: event hook processes message.updated events
+3. Snapshot generation: getSnapshot() returns model and token fields
+4. Heartbeat sending: presenceUser created with snapshot data
+5. Session reset: cleanup() calls reset() on collector
+
+NOTES:
+- Used event hook for message.updated instead of chat.message (which receives UserMessage)
+- Provider.info.id used instead of provider.id (correct API)
+- Model.id and Model.providerID used for model tracking
+- Snapshot includes optional cost field only if > 0
+- formatModelName() method included but not used in current implementation
+- Non-blocking error handling throughout
+- All token types tracked: input, output, reasoning, cache read/write
